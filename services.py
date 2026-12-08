@@ -34,6 +34,18 @@ class CourseService:
                 prereq_names.append(f"{prereq_name} ({prereq_id})")
         return ", ".join(prereq_names) if prereq_names else "None"
 
+    def get_course_by_id(self, course_id):
+        """
+        STU-203: look up a course by its id.
+        Returns a copy of the course with an extra "dept" key, or None if it does not exist.
+        We return a copy so callers cannot change the database by mistake.
+        """
+        for dept, dept_courses in self.db.items():
+            for course in dept_courses:
+                if course["id"] == course_id:
+                    return {**course, "dept": dept}
+        return None
+
 
 
     

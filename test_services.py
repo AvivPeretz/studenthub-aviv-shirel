@@ -53,3 +53,22 @@ def test_get_formatted_prereqs_empty(service):
 
     # ASSERT
     assert prereqs_str == "None"
+
+
+# --- STU-203: look up a course by id ---
+
+def test_get_course_by_id_found_includes_department(service):
+    course = service.get_course_by_id("901")
+    assert course["name"] == "Calculus"
+    assert course["dept"] == "math"
+
+
+def test_get_course_by_id_not_found_returns_none(service):
+    assert service.get_course_by_id("999") is None
+
+
+def test_get_course_by_id_does_not_modify_db(service):
+    course = service.get_course_by_id("101")
+    course["name"] = "Changed"
+    assert MOCK_DB_FOR_TESTS["cs"][0]["name"] == "Intro"
+    assert "dept" not in MOCK_DB_FOR_TESTS["cs"][0]

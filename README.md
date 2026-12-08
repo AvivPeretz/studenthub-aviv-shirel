@@ -3,7 +3,7 @@
 Exercise 4, Software Systems Development Engineering (Ariel University, 2026–27) · Aviv & Shirel
 Based on the code we finished the lab with: STU-201 (crash fix) and STU-202 (price per course).
 
-![CI](https://github.com/AvivPeretz/studenthub-aviv-shirel/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/AvivPeretz/studenthub-aviv-shirel-4/actions/workflows/ci.yml/badge.svg)
 
 ## Getting Started
 ```bash

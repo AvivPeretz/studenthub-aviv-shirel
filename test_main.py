@@ -27,7 +27,7 @@ def test_quit_immediately_does_not_crash(monkeypatch, capsys):
 
 def test_search_then_quit(monkeypatch, capsys):
     # סטודנט 1 (Dana, cs) -> מחלקה cs -> בלי ייצוא -> יציאה
-    out = run_main_with_inputs(monkeypatch, capsys, ["1", "cs", "", "q"])
+    out = run_main_with_inputs(monkeypatch, capsys, ["1", "cs", "", "", "q"])
     assert "Intro to CS" in out
     assert "Goodbye!" in out
 
@@ -43,7 +43,7 @@ def test_cs_student_sees_real_price_with_10_percent_discount(monkeypatch, capsys
     # Given: Dana, סטודנטית רגילה למדמ"ח
     # When:  היא מחפשת קורסים ב-cs
     # Then:  Data Structures (150) מוצג במחיר 135.00
-    out = run_main_with_inputs(monkeypatch, capsys, ["1", "cs", "", "q"])
+    out = run_main_with_inputs(monkeypatch, capsys, ["1", "cs", "", "", "q"])
     assert "Name: Data Structures, Prereqs: Intro to CS (101), Price: 135.00" in out
 
 
@@ -51,6 +51,41 @@ def test_math_student_sees_real_price_with_fixed_discount(monkeypatch, capsys):
     # Given: Yossi, סטודנט למתמטיקה
     # When:  הוא מחפש קורסים ב-math
     # Then:  Calculus 2 (180) מוצג במחיר 160.00
-    out = run_main_with_inputs(monkeypatch, capsys, ["2", "math", "", "q"])
+    out = run_main_with_inputs(monkeypatch, capsys, ["2", "math", "", "", "q"])
     assert "Name: Calculus 2" in out
     assert "Price: 160.00" in out
+
+
+# --- STU-203 (AC5): cart in the CLI ---
+# Answers after each department search: [add to cart, export]
+
+def test_add_course_then_show_cart_with_total(monkeypatch, capsys):
+    # Given: Dana (cs student, 10% off cs courses)
+    # When:  she searches cs, adds 202 and types cart
+    # Then:  Data Structures is in the cart and the total is 135.00
+    out = run_main_with_inputs(monkeypatch, capsys,
+                               ["1", "cs", "202", "", "cart", "q"])
+    assert "Course 202 added to cart." in out
+    assert "> ID: 202, Name: Data Structures, Price: 135.00" in out
+    assert "Total: 135.00" in out
+
+
+def test_cart_total_uses_strategy_per_course_department(monkeypatch, capsys):
+    # Yossi (math student): 20 off math courses, no discount on cs
+    # 901 (120 -> 100) + 101 (100 -> 100) = 200
+    out = run_main_with_inputs(monkeypatch, capsys,
+                               ["2", "math", "901", "", "cs", "101", "", "cart", "q"])
+    assert "Total: 200.00" in out
+
+
+def test_adding_same_course_twice_shows_message(monkeypatch, capsys):
+    out = run_main_with_inputs(monkeypatch, capsys,
+                               ["1", "cs", "101", "", "cs", "101", "", "q"])
+    assert "Course 101 is already in your cart." in out
+
+
+def test_adding_unknown_course_shows_error_and_does_not_crash(monkeypatch, capsys):
+    out = run_main_with_inputs(monkeypatch, capsys,
+                               ["1", "cs", "999", "", "cart", "q"])
+    assert "Error: Course '999' does not exist" in out
+    assert "Your cart is empty." in out
