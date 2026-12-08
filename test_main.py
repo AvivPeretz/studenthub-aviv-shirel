@@ -56,13 +56,13 @@ def test_math_student_sees_real_price_with_fixed_discount(monkeypatch, capsys):
     assert "Price: 160.00" in out
 
 
-# --- STU-203 (AC5): עגלה ב-CLI ---
-# סדר הקלטים אחרי חיפוש מחלקה: [הוספה לעגלה, ייצוא]
+# --- STU-203 (AC5): cart in the CLI ---
+# Answers after each department search: [add to cart, export]
 
 def test_add_course_then_show_cart_with_total(monkeypatch, capsys):
-    # Given: Dana (cs, 10% הנחה על cs)
-    # When:  מחפשת cs, מוסיפה את 202, ומקלידה cart
-    # Then:  Data Structures מוצג בעגלה, והסכום 135.00
+    # Given: Dana (cs student, 10% off cs courses)
+    # When:  she searches cs, adds 202 and types cart
+    # Then:  Data Structures is in the cart and the total is 135.00
     out = run_main_with_inputs(monkeypatch, capsys,
                                ["1", "cs", "202", "", "cart", "q"])
     assert "Course 202 added to cart." in out
@@ -71,7 +71,7 @@ def test_add_course_then_show_cart_with_total(monkeypatch, capsys):
 
 
 def test_cart_total_uses_strategy_per_course_department(monkeypatch, capsys):
-    # Yossi (math): 20 ש"ח הנחה על math, בלי הנחה על cs
+    # Yossi (math student): 20 off math courses, no discount on cs
     # 901 (120 -> 100) + 101 (100 -> 100) = 200
     out = run_main_with_inputs(monkeypatch, capsys,
                                ["2", "math", "901", "", "cs", "101", "", "cart", "q"])
@@ -91,10 +91,10 @@ def test_adding_unknown_course_shows_error_and_does_not_crash(monkeypatch, capsy
     assert "Your cart is empty." in out
 
 
-# --- STU-301 (בונוס): פקודת remove ב-CLI ---
+# --- STU-301 (bonus): remove command in the CLI ---
 
 def test_remove_command_removes_course_and_updates_total(monkeypatch, capsys):
-    # Dana מוסיפה 101 (90) ו-202 (135), מסירה את 101, והסכום יורד ל-135
+    # Dana adds 101 (90) and 202 (135), removes 101, and the total drops to 135
     out = run_main_with_inputs(monkeypatch, capsys,
                                ["1", "cs", "101", "", "cs", "202", "",
                                 "remove 101", "cart", "q"])

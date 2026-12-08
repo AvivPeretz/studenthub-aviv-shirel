@@ -55,7 +55,7 @@ def test_get_formatted_prereqs_empty(service):
     assert prereqs_str == "None"
 
 
-# --- STU-203: שליפת קורס לפי מזהה ---
+# --- STU-203: look up a course by id ---
 
 def test_get_course_by_id_found_includes_department(service):
     course = service.get_course_by_id("901")
