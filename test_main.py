@@ -117,3 +117,33 @@ def test_remove_command_for_unknown_course_says_it_does_not_exist(monkeypatch, c
     out = run_main_with_inputs(monkeypatch, capsys, ["1", "remove 999", "q"])
     assert "Course 999 does not exist." in out
     assert "Course 999 is not in your cart." not in out
+
+
+# --- STU-304 (bonus): cart limit in the CLI ---
+
+def test_fifth_course_in_cli_shows_cart_full_message(monkeypatch, capsys):
+    # Noa adds 4 courses (3 cs + 901), the fifth (902) is rejected, and the cart keeps 4
+    answers = ["3",
+               "cs", "101", "", "cs", "202", "", "cs", "303", "",
+               "math", "901", "", "math", "902", "",
+               "cart", "q"]
+    out = run_main_with_inputs(monkeypatch, capsys, answers)
+    assert "Error: Cart is full: you can register for a maximum of 4 courses" in out
+    assert "ID: 902, Name: Calculus 2, Price:" not in out.split("--- Your cart ---")[1]
+
+
+def test_main_passes_the_cart_limit_explicitly(monkeypatch):
+    # Review fix: the secretary's rule (4 courses) is set where main() builds the objects
+    import shopping_service
+    monkeypatch.setattr(shopping_service, "DEFAULT_MAX_ITEMS", 99)
+    created = {}
+    real_init = shopping_service.ShoppingService.__init__
+
+    def spy_init(self, course_service, max_items=shopping_service.DEFAULT_MAX_ITEMS):
+        created["max_items"] = max_items
+        real_init(self, course_service, max_items)
+
+    monkeypatch.setattr(shopping_service.ShoppingService, "__init__", spy_init)
+    monkeypatch.setattr(builtins, "input", lambda prompt="": "q" if "department" in prompt else "1")
+    main.main()
+    assert created["max_items"] == main.MAX_COURSES_PER_CART == 4

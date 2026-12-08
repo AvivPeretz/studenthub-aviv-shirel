@@ -12,24 +12,36 @@ from strategies import IPricingStrategy
 # Takes a course (a dict that includes "dept") and returns its pricing strategy
 StrategySelector = Callable[[dict], IPricingStrategy]
 
+DEFAULT_MAX_ITEMS = 4
+
+
+class CartLimitError(ValueError):
+    """STU-304: the cart is full. It extends ValueError, so code that already catches ValueError keeps working."""
+
 
 class ShoppingService:
 
-    def __init__(self, course_service: CourseService):
+    def __init__(self, course_service: CourseService, max_items: int = DEFAULT_MAX_ITEMS):
         self._course_service = course_service
+        self._max_items = max_items          # STU-304: the limit is passed in (DI)
         self._items: list[dict] = []
 
     def add_to_cart(self, course_id: str) -> bool:
         """
         Add a course to the cart.
         Returns True if it was added, False if it is already in the cart.
-        Raises ValueError if the course does not exist (the cart is not changed).
+        Raises ValueError if the course does not exist, and CartLimitError if the
+        cart is full. In both cases the cart is not changed.
         """
         course = self._course_service.get_course_by_id(course_id)
         if course is None:
             raise ValueError(f"Course '{course_id}' does not exist")
         if self._contains(course_id):
             return False
+        if len(self._items) >= self._max_items:
+            raise CartLimitError(
+                f"Cart is full: you can register for a maximum of {self._max_items} courses"
+            )
         self._items.append(course)
         return True
 

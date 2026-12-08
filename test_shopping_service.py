@@ -149,3 +149,59 @@ def test_remove_course_not_in_cart_returns_false(shopping):
 def test_remove_unknown_id_returns_false(shopping):
     # Edge case: an id that does not exist at all. Still False, not an exception
     assert shopping.remove_from_cart("999") is False
+
+
+# --- STU-304 (bonus): cart size limit ---
+from shopping_service import CartLimitError
+
+BIG_DB = {"cs": [{"id": str(i), "name": f"Course {i}", "prereqs": [], "price": 10 * i}
+                 for i in range(1, 7)]}
+
+
+def test_fifth_course_is_rejected_with_clear_message():
+    # Given a cart with 4 courses (the default limit)
+    shopping = ShoppingService(CourseService(db=BIG_DB))
+    for course_id in ["1", "2", "3", "4"]:
+        shopping.add_to_cart(course_id)
+    # When we add a fifth one / Then it is rejected with a clear message
+    with pytest.raises(CartLimitError, match="maximum of 4 courses"):
+        shopping.add_to_cart("5")
+
+
+def test_rejected_add_leaves_cart_unchanged():
+    shopping = ShoppingService(CourseService(db=BIG_DB))
+    for course_id in ["1", "2", "3", "4"]:
+        shopping.add_to_cart(course_id)
+    total_before = shopping.calculate_total(lambda course: DefaultStrategy())
+    with pytest.raises(CartLimitError):
+        shopping.add_to_cart("5")
+    assert [c["id"] for c in shopping.get_items()] == ["1", "2", "3", "4"]
+    assert shopping.calculate_total(lambda course: DefaultStrategy()) == total_before
+
+
+def test_limit_is_injected_through_constructor():
+    # Given a service with a limit of 2 (DI) / When we add a third / Then it is rejected
+    shopping = ShoppingService(CourseService(db=BIG_DB), max_items=2)
+    shopping.add_to_cart("1")
+    shopping.add_to_cart("2")
+    with pytest.raises(CartLimitError, match="maximum of 2 courses"):
+        shopping.add_to_cart("3")
+
+
+def test_cart_limit_error_is_a_value_error():
+    # Code that already catches ValueError (like the CLI) keeps working as is
+    assert issubclass(CartLimitError, ValueError)
+
+
+def test_duplicate_in_full_cart_still_returns_false():
+    # Edge case: a duplicate in a full cart is still "already in cart", not "cart is full"
+    shopping = ShoppingService(CourseService(db=BIG_DB), max_items=1)
+    shopping.add_to_cart("1")
+    assert shopping.add_to_cart("1") is False
+
+
+def test_after_remove_there_is_room_again():
+    shopping = ShoppingService(CourseService(db=BIG_DB), max_items=1)
+    shopping.add_to_cart("1")
+    shopping.remove_from_cart("1")
+    assert shopping.add_to_cart("2") is True
