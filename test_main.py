@@ -110,3 +110,10 @@ def test_remove_command_for_course_not_in_cart(monkeypatch, capsys):
 def test_remove_command_without_id_shows_usage(monkeypatch, capsys):
     out = run_main_with_inputs(monkeypatch, capsys, ["1", "remove", "q"])
     assert "Usage: remove <course id>" in out
+
+
+def test_remove_command_for_unknown_course_says_it_does_not_exist(monkeypatch, capsys):
+    # Review fix: a typo in the id should not look like "not in your cart"
+    out = run_main_with_inputs(monkeypatch, capsys, ["1", "remove 999", "q"])
+    assert "Course 999 does not exist." in out
+    assert "Course 999 is not in your cart." not in out

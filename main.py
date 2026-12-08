@@ -57,13 +57,16 @@ def ask_add_to_cart(shopping: ShoppingService) -> None:
         print(f"Error: {e}")
 
 
-def handle_remove(shopping: ShoppingService, command: str) -> None:
+def handle_remove(shopping: ShoppingService, course_service: CourseService, command: str) -> None:
     """STU-301: handle the 'remove <id>' CLI command."""
     parts = command.split()
     if len(parts) != 2:
         print("Usage: remove <course id>")
         return
     course_id = parts[1]
+    if course_service.get_course_by_id(course_id) is None:
+        print(f"Course {course_id} does not exist.")
+        return
     if shopping.remove_from_cart(course_id):
         print(f"Course {course_id} removed from cart.")
     else:
@@ -104,7 +107,7 @@ def main():
             break
 
         if dept == "remove" or dept.startswith("remove "):
-            handle_remove(shopping, dept)
+            handle_remove(shopping, service, dept)
             continue
 
         if dept == "cart":
