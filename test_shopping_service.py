@@ -134,3 +134,59 @@ def test_remove_course_not_in_cart_returns_false(shopping):
 def test_remove_unknown_id_returns_false(shopping):
     # מקרה קצה: מזהה שלא קיים בכלל. גם כאן False ולא חריגה
     assert shopping.remove_from_cart("999") is False
+
+
+# --- STU-304 (בונוס): מגבלת קורסים בעגלה ---
+from shopping_service import CartLimitError
+
+BIG_DB = {"cs": [{"id": str(i), "name": f"Course {i}", "prereqs": [], "price": 10 * i}
+                 for i in range(1, 7)]}
+
+
+def test_fifth_course_is_rejected_with_clear_message():
+    # Given עגלה עם 4 קורסים (ברירת המחדל)
+    shopping = ShoppingService(CourseService(db=BIG_DB))
+    for course_id in ["1", "2", "3", "4"]:
+        shopping.add_to_cart(course_id)
+    # When מוסיפים חמישי / Then נדחה עם הודעה ברורה
+    with pytest.raises(CartLimitError, match="maximum of 4 courses"):
+        shopping.add_to_cart("5")
+
+
+def test_rejected_add_leaves_cart_unchanged():
+    shopping = ShoppingService(CourseService(db=BIG_DB))
+    for course_id in ["1", "2", "3", "4"]:
+        shopping.add_to_cart(course_id)
+    total_before = shopping.calculate_total(lambda course: DefaultStrategy())
+    with pytest.raises(CartLimitError):
+        shopping.add_to_cart("5")
+    assert [c["id"] for c in shopping.get_items()] == ["1", "2", "3", "4"]
+    assert shopping.calculate_total(lambda course: DefaultStrategy()) == total_before
+
+
+def test_limit_is_injected_through_constructor():
+    # Given שירות עם מגבלה 2 (DI) / When מוסיפים שלישי / Then נדחה
+    shopping = ShoppingService(CourseService(db=BIG_DB), max_items=2)
+    shopping.add_to_cart("1")
+    shopping.add_to_cart("2")
+    with pytest.raises(CartLimitError, match="maximum of 2 courses"):
+        shopping.add_to_cart("3")
+
+
+def test_cart_limit_error_is_a_value_error():
+    # מי שכבר תופס ValueError (למשל ה-CLI) ממשיך לעבוד בלי שינוי
+    assert issubclass(CartLimitError, ValueError)
+
+
+def test_duplicate_in_full_cart_still_returns_false():
+    # מקרה קצה: כפילות בעגלה מלאה היא עדיין "כבר בעגלה", לא "העגלה מלאה"
+    shopping = ShoppingService(CourseService(db=BIG_DB), max_items=1)
+    shopping.add_to_cart("1")
+    assert shopping.add_to_cart("1") is False
+
+
+def test_after_remove_there_is_room_again():
+    shopping = ShoppingService(CourseService(db=BIG_DB), max_items=1)
+    shopping.add_to_cart("1")
+    shopping.remove_from_cart("1")
+    assert shopping.add_to_cart("2") is True
