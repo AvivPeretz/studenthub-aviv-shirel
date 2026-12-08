@@ -89,3 +89,24 @@ def test_adding_unknown_course_shows_error_and_does_not_crash(monkeypatch, capsy
                                ["1", "cs", "999", "", "cart", "q"])
     assert "Error: Course '999' does not exist" in out
     assert "Your cart is empty." in out
+
+
+# --- STU-301 (בונוס): פקודת remove ב-CLI ---
+
+def test_remove_command_removes_course_and_updates_total(monkeypatch, capsys):
+    # Dana מוסיפה 101 (90) ו-202 (135), מסירה את 101, והסכום יורד ל-135
+    out = run_main_with_inputs(monkeypatch, capsys,
+                               ["1", "cs", "101", "", "cs", "202", "",
+                                "remove 101", "cart", "q"])
+    assert "Course 101 removed from cart." in out
+    assert "Total: 135.00" in out
+
+
+def test_remove_command_for_course_not_in_cart(monkeypatch, capsys):
+    out = run_main_with_inputs(monkeypatch, capsys, ["1", "remove 202", "q"])
+    assert "Course 202 is not in your cart." in out
+
+
+def test_remove_command_without_id_shows_usage(monkeypatch, capsys):
+    out = run_main_with_inputs(monkeypatch, capsys, ["1", "remove", "q"])
+    assert "Usage: remove <course id>" in out
