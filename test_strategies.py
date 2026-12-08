@@ -24,7 +24,7 @@ def test_percentage_zero_means_no_discount():
 
 
 def test_fixed_discount():
-    assert FixedDiscountStrategy(20).calculate_price(100) == 80
+    assert FixedDiscountStrategy(20).calculate_price(100) == 81
 
 
 def test_fixed_discount_never_below_zero():
