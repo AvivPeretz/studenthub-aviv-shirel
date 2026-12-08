@@ -13,6 +13,9 @@ from strategies import (
 from exporters import CsvExporter, HtmlExporter
 from shopping_service import ShoppingService
 
+# STU-304: the secretary's rule. Set here, where main() builds the objects.
+MAX_COURSES_PER_CART = 4
+
 def choose_pricing_strategy(student: Student, course_dept: str) -> IPricingStrategy:
     """
     הלוגיקה של *בחירת* האסטרטגיה נמצאת אצל הלקוח (Client), לא ב-Service.
@@ -88,7 +91,7 @@ def select_student(students: dict) -> Student:
 def main():
     # 1. שלב ההרכבה (Composition) - כאן יוצרים את כל האובייקטים
     service = CourseService(db=COURSES_DB)
-    shopping = ShoppingService(course_service=service)   # DI
+    shopping = ShoppingService(course_service=service, max_items=MAX_COURSES_PER_CART)   # DI
     exporters = {"html": HtmlExporter(), "csv": CsvExporter()}
     students = {
         "1": Student("1", "Dana", "cs"),
