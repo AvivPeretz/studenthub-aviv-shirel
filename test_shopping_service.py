@@ -107,3 +107,30 @@ def test_selector_receives_each_course_in_cart(shopping):
 
     shopping.calculate_total(spy_selector)
     assert sorted(seen) == ["101", "901"]
+
+
+# --- STU-301 (בונוס): הסרה מהעגלה ---
+
+def test_remove_course_in_cart_returns_true_and_total_updates(shopping):
+    # Given שני קורסים בעגלה
+    shopping.add_to_cart("101")   # 100
+    shopping.add_to_cart("901")   # 120
+    # When מסירים אחד מהם
+    result = shopping.remove_from_cart("101")
+    # Then מוחזר True, והסכום מתעדכן
+    assert result is True
+    assert [c["id"] for c in shopping.get_items()] == ["901"]
+    assert shopping.calculate_total(lambda course: DefaultStrategy()) == 120
+
+
+def test_remove_course_not_in_cart_returns_false(shopping):
+    # Given קורס קיים בקטלוג אבל לא בעגלה
+    shopping.add_to_cart("101")
+    # When מסירים / Then False, והעגלה לא משתנה
+    assert shopping.remove_from_cart("202") is False
+    assert [c["id"] for c in shopping.get_items()] == ["101"]
+
+
+def test_remove_unknown_id_returns_false(shopping):
+    # מקרה קצה: מזהה שלא קיים בכלל. גם כאן False ולא חריגה
+    assert shopping.remove_from_cart("999") is False
