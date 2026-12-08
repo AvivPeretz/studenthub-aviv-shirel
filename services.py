@@ -34,6 +34,18 @@ class CourseService:
                 prereq_names.append(f"{prereq_name} ({prereq_id})")
         return ", ".join(prereq_names) if prereq_names else "None"
 
+    def get_course_by_id(self, course_id):
+        """
+        STU-203: שליפת קורס לפי מזהה.
+        מחזירה עותק של הקורס עם המפתח "dept" (המחלקה שלו), או None אם לא קיים.
+        מחזירים עותק כדי שמי שקורא לא ישנה בטעות את ה-DB.
+        """
+        for dept, dept_courses in self.db.items():
+            for course in dept_courses:
+                if course["id"] == course_id:
+                    return {**course, "dept": dept}
+        return None
+
 
 
     
