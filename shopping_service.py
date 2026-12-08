@@ -34,6 +34,18 @@ class ShoppingService:
         self._items.append(course)
         return True
 
+    def remove_from_cart(self, course_id: str) -> bool:
+        """
+        STU-301: מסירה קורס מהעגלה.
+        True  - הקורס היה בעגלה והוסר.
+        False - הקורס לא היה בעגלה (העגלה לא משתנה).
+        """
+        for index, item in enumerate(self._items):
+            if item["id"] == course_id:
+                del self._items[index]
+                return True
+        return False
+
     def get_items(self) -> list[dict]:
         """מחזירה עותק, כדי שאי אפשר יהיה לשנות את העגלה מבחוץ."""
         return list(self._items)
