@@ -110,3 +110,16 @@ def test_remove_command_for_course_not_in_cart(monkeypatch, capsys):
 def test_remove_command_without_id_shows_usage(monkeypatch, capsys):
     out = run_main_with_inputs(monkeypatch, capsys, ["1", "remove", "q"])
     assert "Usage: remove <course id>" in out
+
+
+# --- STU-304 (בונוס): מגבלת העגלה ב-CLI ---
+
+def test_fifth_course_in_cli_shows_cart_full_message(monkeypatch, capsys):
+    # Noa מוסיפה 4 קורסים (3 cs + 901), החמישי (902) נדחה, והעגלה נשארת עם 4
+    answers = ["3",
+               "cs", "101", "", "cs", "202", "", "cs", "303", "",
+               "math", "901", "", "math", "902", "",
+               "cart", "q"]
+    out = run_main_with_inputs(monkeypatch, capsys, answers)
+    assert "Error: Cart is full: you can register for a maximum of 4 courses" in out
+    assert "ID: 902, Name: Calculus 2, Price:" not in out.split("--- Your cart ---")[1]
