@@ -44,7 +44,7 @@ def format_cart(shopping: ShoppingService, student: Student) -> str:
 
 
 def ask_add_to_cart(shopping: ShoppingService) -> None:
-    """STU-203: אחרי הצגת הקורסים - שואלים אם להוסיף קורס לעגלה."""
+    """STU-203: after the course list, ask whether to add a course to the cart."""
     course_id = input("Add a course to cart? (id, Enter to skip): ").strip()
     if not course_id:
         return

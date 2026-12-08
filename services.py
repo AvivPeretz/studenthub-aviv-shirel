@@ -36,9 +36,9 @@ class CourseService:
 
     def get_course_by_id(self, course_id):
         """
-        STU-203: שליפת קורס לפי מזהה.
-        מחזירה עותק של הקורס עם המפתח "dept" (המחלקה שלו), או None אם לא קיים.
-        מחזירים עותק כדי שמי שקורא לא ישנה בטעות את ה-DB.
+        STU-203: look up a course by its id.
+        Returns a copy of the course with an extra "dept" key, or None if it does not exist.
+        We return a copy so callers cannot change the database by mistake.
         """
         for dept, dept_courses in self.db.items():
             for course in dept_courses:
