@@ -112,10 +112,10 @@ def test_remove_command_without_id_shows_usage(monkeypatch, capsys):
     assert "Usage: remove <course id>" in out
 
 
-# --- STU-304 (בונוס): מגבלת העגלה ב-CLI ---
+# --- STU-304 (bonus): cart limit in the CLI ---
 
 def test_fifth_course_in_cli_shows_cart_full_message(monkeypatch, capsys):
-    # Noa מוסיפה 4 קורסים (3 cs + 901), החמישי (902) נדחה, והעגלה נשארת עם 4
+    # Noa adds 4 courses (3 cs + 901), the fifth (902) is rejected, and the cart keeps 4
     answers = ["3",
                "cs", "101", "", "cs", "202", "", "cs", "303", "",
                "math", "901", "", "math", "902", "",
