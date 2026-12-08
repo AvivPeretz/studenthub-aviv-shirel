@@ -33,6 +33,18 @@ class ShoppingService:
         self._items.append(course)
         return True
 
+    def remove_from_cart(self, course_id: str) -> bool:
+        """
+        STU-301: remove a course from the cart.
+        Returns True if it was in the cart and was removed,
+        False if it was not in the cart (the cart is not changed).
+        """
+        for index, item in enumerate(self._items):
+            if item["id"] == course_id:
+                del self._items[index]
+                return True
+        return False
+
     def get_items(self) -> list[dict]:
         """Return a copy, so callers cannot change the cart from the outside."""
         return list(self._items)

@@ -57,6 +57,22 @@ def ask_add_to_cart(shopping: ShoppingService) -> None:
         print(f"Error: {e}")
 
 
+def handle_remove(shopping: ShoppingService, course_service: CourseService, command: str) -> None:
+    """STU-301: handle the 'remove <id>' CLI command."""
+    parts = command.split()
+    if len(parts) != 2:
+        print("Usage: remove <course id>")
+        return
+    course_id = parts[1]
+    if course_service.get_course_by_id(course_id) is None:
+        print(f"Course {course_id} does not exist.")
+        return
+    if shopping.remove_from_cart(course_id):
+        print(f"Course {course_id} removed from cart.")
+    else:
+        print(f"Course {course_id} is not in your cart.")
+
+
 def select_student(students: dict) -> Student:
     """בחירת הסטודנט המחובר (במקום מערכת התחברות אמיתית)."""
     print("Choose a student:")
@@ -84,11 +100,15 @@ def main():
     # 2. שלב הריצה (Execution)
     print("Welcome to the Course Search Engine")
     while True:
-        dept = input("Enter department (cs/math), 'cart' or 'q' to quit: ").strip().lower()
+        dept = input("Enter department (cs/math), 'cart', 'remove <id>' or 'q' to quit: ").strip().lower()
 
         if dept == "q":
             print("Goodbye!")
             break
+
+        if dept == "remove" or dept.startswith("remove "):
+            handle_remove(shopping, service, dept)
+            continue
 
         if dept == "cart":
             print(format_cart(shopping, student))
