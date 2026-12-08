@@ -96,6 +96,21 @@ def test_total_applies_strategy_chosen_per_course(shopping):
     assert shopping.calculate_total(selector) == pytest.approx(235)
 
 
+def test_priced_items_match_the_total(shopping):
+    # Review fix: line prices and the total come from the same method, so they always agree
+    shopping.add_to_cart("202")   # 150 -> 135
+    shopping.add_to_cart("901")   # 120 -> 100
+
+    def selector(course):
+        if course["dept"] == "cs":
+            return PercentageDiscountStrategy(10)
+        return FixedDiscountStrategy(20)
+
+    priced = shopping.get_priced_items(selector)
+    assert [(course["id"], price) for course, price in priced] == [("202", 135), ("901", 100)]
+    assert sum(price for _, price in priced) == pytest.approx(shopping.calculate_total(selector))
+
+
 def test_selector_receives_each_course_in_cart(shopping):
     shopping.add_to_cart("101")
     shopping.add_to_cart("901")

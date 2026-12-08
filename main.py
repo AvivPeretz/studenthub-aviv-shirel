@@ -28,19 +28,18 @@ def choose_pricing_strategy(student: Student, course_dept: str) -> IPricingStrat
 
 
 def format_cart(shopping: ShoppingService, student: Student) -> str:
-    """STU-203: מחזירה את תוכן העגלה והסכום כטקסט (נפרד מ-print כדי שיהיה קל לבדוק)."""
-    items = shopping.get_items()
-    if not items:
-        return "Your cart is empty."
-
+    """STU-203: return the cart items and the total as text (kept apart from print so it is easy to test)."""
     def selector(course):
         return choose_pricing_strategy(student, course["dept"])
 
+    priced_items = shopping.get_priced_items(selector)
+    if not priced_items:
+        return "Your cart is empty."
+
     lines = ["--- Your cart ---"]
-    for course in items:
-        price = selector(course).calculate_price(course["price"])
+    for course, price in priced_items:
         lines.append(f"> ID: {course['id']}, Name: {course['name']}, Price: {price:.2f}")
-    lines.append(f"Total: {shopping.calculate_total(selector):.2f}")
+    lines.append(f"Total: {sum(price for _, price in priced_items):.2f}")
     return "\n".join(lines)
 
 
