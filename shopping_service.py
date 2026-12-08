@@ -1,15 +1,15 @@
-# shopping_service.py - STU-203: עגלת קניות
+# shopping_service.py - STU-203: shopping cart
 #
-# SRP:      העגלה היא אחריות נפרדת. CourseService נשאר "קטלוג קורסים" בלבד.
-# DI:       ShoppingService מקבל CourseService מבחוץ (בבנאי) ולא יוצר אותו.
-# Strategy: העגלה לא יודעת אילו הנחות קיימות. מי שקורא ל-calculate_total
-#           מעביר פונקציה שבוחרת אסטרטגיה לכל קורס, בלי if/elif של הנחות כאן.
+# SRP:      the cart is its own responsibility. CourseService stays a course catalog.
+# DI:       ShoppingService gets a CourseService from the outside, in the constructor.
+# Strategy: the cart does not know which discounts exist. The caller passes a
+#           function that picks a pricing strategy for each course.
 from typing import Callable
 
 from services import CourseService
 from strategies import IPricingStrategy
 
-# פונקציה שמקבלת קורס (dict עם "dept") ומחזירה את אסטרטגיית התמחור שלו
+# Takes a course (a dict that includes "dept") and returns its pricing strategy
 StrategySelector = Callable[[dict], IPricingStrategy]
 
 
@@ -21,10 +21,9 @@ class ShoppingService:
 
     def add_to_cart(self, course_id: str) -> bool:
         """
-        מוסיפה קורס לעגלה.
-        True  - הקורס נוסף.
-        False - הקורס כבר בעגלה (אין כפילויות).
-        ValueError - אין קורס עם המזהה הזה (והעגלה לא משתנה).
+        Add a course to the cart.
+        Returns True if it was added, False if it is already in the cart.
+        Raises ValueError if the course does not exist (the cart is not changed).
         """
         course = self._course_service.get_course_by_id(course_id)
         if course is None:
@@ -47,15 +46,23 @@ class ShoppingService:
         return False
 
     def get_items(self) -> list[dict]:
-        """מחזירה עותק, כדי שאי אפשר יהיה לשנות את העגלה מבחוץ."""
+        """Return a copy, so callers cannot change the cart from the outside."""
         return list(self._items)
 
-    def calculate_total(self, strategy_selector: StrategySelector) -> float:
-        """סכום העגלה, כשכל קורס מתומחר לפי האסטרטגיה שנבחרה עבורו."""
-        return sum(
-            strategy_selector(course).calculate_price(course["price"])
+    def get_priced_items(self, strategy_selector: StrategySelector) -> list[tuple[dict, float]]:
+        """
+        Return each course in the cart together with its final price.
+        This is the only place that applies the pricing strategy, so line prices
+        and the total always match.
+        """
+        return [
+            (course, strategy_selector(course).calculate_price(course["price"]))
             for course in self._items
-        )
+        ]
+
+    def calculate_total(self, strategy_selector: StrategySelector) -> float:
+        """Total price of the cart, with each course priced by its own strategy."""
+        return sum(price for _, price in self.get_priced_items(strategy_selector))
 
     def _contains(self, course_id: str) -> bool:
         return any(item["id"] == course_id for item in self._items)
