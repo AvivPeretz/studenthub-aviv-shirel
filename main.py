@@ -58,7 +58,7 @@ def ask_add_to_cart(shopping: ShoppingService) -> None:
 
 
 def handle_remove(shopping: ShoppingService, command: str) -> None:
-    """STU-301: פקודת 'remove <id>' מה-CLI."""
+    """STU-301: handle the 'remove <id>' CLI command."""
     parts = command.split()
     if len(parts) != 2:
         print("Usage: remove <course id>")

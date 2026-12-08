@@ -91,10 +91,10 @@ def test_adding_unknown_course_shows_error_and_does_not_crash(monkeypatch, capsy
     assert "Your cart is empty." in out
 
 
-# --- STU-301 (בונוס): פקודת remove ב-CLI ---
+# --- STU-301 (bonus): remove command in the CLI ---
 
 def test_remove_command_removes_course_and_updates_total(monkeypatch, capsys):
-    # Dana מוסיפה 101 (90) ו-202 (135), מסירה את 101, והסכום יורד ל-135
+    # Dana adds 101 (90) and 202 (135), removes 101, and the total drops to 135
     out = run_main_with_inputs(monkeypatch, capsys,
                                ["1", "cs", "101", "", "cs", "202", "",
                                 "remove 101", "cart", "q"])

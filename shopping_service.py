@@ -35,9 +35,9 @@ class ShoppingService:
 
     def remove_from_cart(self, course_id: str) -> bool:
         """
-        STU-301: מסירה קורס מהעגלה.
-        True  - הקורס היה בעגלה והוסר.
-        False - הקורס לא היה בעגלה (העגלה לא משתנה).
+        STU-301: remove a course from the cart.
+        Returns True if it was in the cart and was removed,
+        False if it was not in the cart (the cart is not changed).
         """
         for index, item in enumerate(self._items):
             if item["id"] == course_id:
