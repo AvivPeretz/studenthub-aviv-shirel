@@ -11,6 +11,7 @@ from strategies import (
     PercentageDiscountStrategy,
 )
 from exporters import CsvExporter, HtmlExporter
+from shopping_service import ShoppingService
 
 def choose_pricing_strategy(student: Student, course_dept: str) -> IPricingStrategy:
     """
@@ -24,6 +25,37 @@ def choose_pricing_strategy(student: Student, course_dept: str) -> IPricingStrat
     if student.department == "math" and course_dept == "math":
         return FixedDiscountStrategy(20)
     return DefaultStrategy()
+
+
+def format_cart(shopping: ShoppingService, student: Student) -> str:
+    """STU-203: מחזירה את תוכן העגלה והסכום כטקסט (נפרד מ-print כדי שיהיה קל לבדוק)."""
+    items = shopping.get_items()
+    if not items:
+        return "Your cart is empty."
+
+    def selector(course):
+        return choose_pricing_strategy(student, course["dept"])
+
+    lines = ["--- Your cart ---"]
+    for course in items:
+        price = selector(course).calculate_price(course["price"])
+        lines.append(f"> ID: {course['id']}, Name: {course['name']}, Price: {price:.2f}")
+    lines.append(f"Total: {shopping.calculate_total(selector):.2f}")
+    return "\n".join(lines)
+
+
+def ask_add_to_cart(shopping: ShoppingService) -> None:
+    """STU-203: אחרי הצגת הקורסים - שואלים אם להוסיף קורס לעגלה."""
+    course_id = input("Add a course to cart? (id, Enter to skip): ").strip()
+    if not course_id:
+        return
+    try:
+        if shopping.add_to_cart(course_id):
+            print(f"Course {course_id} added to cart.")
+        else:
+            print(f"Course {course_id} is already in your cart.")
+    except ValueError as e:
+        print(f"Error: {e}")
 
 
 def select_student(students: dict) -> Student:
@@ -41,6 +73,7 @@ def select_student(students: dict) -> Student:
 def main():
     # 1. שלב ההרכבה (Composition) - כאן יוצרים את כל האובייקטים
     service = CourseService(db=COURSES_DB)
+    shopping = ShoppingService(course_service=service)   # DI
     exporters = {"html": HtmlExporter(), "csv": CsvExporter()}
     students = {
         "1": Student("1", "Dana", "cs"),
@@ -52,11 +85,15 @@ def main():
     # 2. שלב הריצה (Execution)
     print("Welcome to the Course Search Engine")
     while True:
-        dept = input("Enter department (cs/math) or 'q' to quit: ").strip().lower()
+        dept = input("Enter department (cs/math), 'cart' or 'q' to quit: ").strip().lower()
 
         if dept == "q":
             print("Goodbye!")
             break
+
+        if dept == "cart":
+            print(format_cart(shopping, student))
+            continue
 
         courses = service.find_courses_by_dept(dept)
 
@@ -80,6 +117,8 @@ def main():
                   f"Prereqs: {prereq_str}, Price: {final_price:.2f}")
 
         print("-" * (len(dept) + 18) + "\n")
+
+        ask_add_to_cart(shopping)
 
         # ייצוא - Template Method
         fmt = input("Export report? (html/csv, Enter to skip): ").strip().lower()
